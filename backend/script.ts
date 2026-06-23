@@ -1,0 +1,45 @@
+import prisma from "./lib/prisma.js";
+
+const Categories = ['Electronics', 'Clothing', 'Books', 'Toys', 'Sports', 'Cosmetics', 'Food', 'Pets', 'Kitchen', 'Other'];
+
+function generateRandomName(): string {
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    let result = '';
+
+    for (let i = 0; i < 10; i++) {
+        const randomIndex = Math.floor(Math.random() * characters.length);
+        result += characters.charAt(randomIndex);
+    }
+
+    return result;
+}
+
+const batch_size = 10000;
+const max_size = 200000;
+
+async function main() {
+    for (let i = 0; i < max_size; i += batch_size) {
+        const batch = [];
+
+        for (let j = 0; j < batch_size; j++) {
+            batch.push({
+                name: generateRandomName(),
+                category: Categories[Math.floor(Math.random() * Categories.length)],
+                price: parseFloat((Math.random() * 50000).toFixed(2)),
+            })
+        }
+        await prisma.product.createMany({
+            data: batch,
+        })
+    }
+}
+
+main()
+    .then(async () => {
+        await prisma.$disconnect();
+    })
+    .catch(async (e) => {
+        console.error(e);
+        await prisma.$disconnect();
+        process.exit(1);
+    });
