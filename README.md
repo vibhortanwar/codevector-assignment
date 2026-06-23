@@ -171,8 +171,6 @@ npm install
 Create a `.env` file in the `backend/` directory:
 ```env
 DATABASE_URL="postgresql://<username>:<password>@<host>/<dbname>?sslmode=require"
-PORT=4000
-NODE_ENV="production"
 ```
 *(By default, the project is configured with a Neon Postgres Serverless connection string in `backend/.env`).*
 
