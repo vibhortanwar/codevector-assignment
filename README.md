@@ -1,6 +1,9 @@
 # 📦 Product Inventory Portal (Full-Stack Cursor-Based Pagination)
 
-A premium, high-performance web application designed to demonstrate efficient **cursor-based pagination** over a large dataset of **200,000 products** generated dynamically. Built using a modern React frontend and a Node.js/Express backend powered by Prisma ORM and PostgreSQL.
+A premium, high-performance web application designed to demonstrate efficient **cursor-based pagination** over a large dataset of **200,000 products** generated dynamically. Built using a modern React frontend and a Node.js/Express backend powered by Prisma ORM and PostgreSQL. 
+
+> [!NOTE]
+> GitHub Copilot was used to build the basic, well-structured frontend of the products, followed by custom, additional modifications to meet the requirements of the final project.
 
 ---
 
@@ -255,4 +258,7 @@ Returns all unique product categories available in the database.
 ## 💡 Troubleshooting & Notes
 
 *   **TypeScript Deprecations Warning:** If you encounter compiler deprecation alerts during database script operations (due to newer TypeScript versions), they can be silenced by configuring `ignoreDeprecations` to `"6.0"` inside TypeScript settings or configuring compilation flags in development modules.
-*   **BigInt Serialization:** JavaScript cannot natively serialize BigInt data (which is returned by the Database ID model). The API route serializes product IDs by calling `.toString()` on the BigInt identifiers inside `routes/products.js` before returning JSON to the client.
+*   **BigInt Serialization in JSON:** JavaScript's `JSON.stringify()` cannot natively serialize BigInt data (which is the database type for the auto-incrementing primary key ID). To resolve this, the backend API map-serializes product IDs by calling `.toString()` on the BigInt identifier before responding to the client in [products.js](file:///c:/Users/Vibhor/Vibhor%20Tanwar/Worok/WDD/codevector-assignment/backend/routes/products.js).
+*   **CORS Block during Development:** Running the React client on port 3000 and the Express API on port 4000 can trigger Cross-Origin Resource Sharing (CORS) security issues. This was resolved by installing `cors` middleware in [index.js](file:///c:/Users/Vibhor/Vibhor%20Tanwar/Worok/WDD/codevector-assignment/backend/index.js) and adding a proxy rule in [vite.config.js](file:///c:/Users/Vibhor/Vibhor%20Tanwar/Worok/WDD/codevector-assignment/frontend/vite.config.js) to route all `/api` traffic transparently.
+*   **Neon Serverless SSL Connection Issues:** Connection timeouts or SSL errors can occur when connecting to Neon.tech serverless PostgreSQL instances. Appending query parameters like `?sslmode=require&uselibpqcompat=true` to the `DATABASE_URL` in the backend's `.env` configuration resolves these connection binding errors.
+
