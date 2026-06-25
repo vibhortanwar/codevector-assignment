@@ -14,23 +14,32 @@ function generateRandomName(): string {
     return result;
 }
 
-const batch_size = 10000;
-const max_size = 200000;
+const arg = process.argv[2];
+let custom_max_size = 200000;
+if (arg) {
+    const parsed = parseInt(arg, 10);
+    if (!isNaN(parsed) && parsed > 0) {
+        custom_max_size = parsed;
+    }
+}
+const max_size = custom_max_size;
+const batch_size = Math.min(10000, max_size);
 
 async function main() {
     for (let i = 0; i < max_size; i += batch_size) {
         const batch = [];
+        const current_batch_size = Math.min(batch_size, max_size - i);
 
-        for (let j = 0; j < batch_size; j++) {
+        for (let j = 0; j < current_batch_size; j++) {
             batch.push({
                 name: generateRandomName(),
                 category: Categories[Math.floor(Math.random() * Categories.length)],
                 price: parseFloat((Math.random() * 50000).toFixed(2)),
-            })
+            });
         }
         await prisma.product.createMany({
             data: batch,
-        })
+        });
     }
 }
 

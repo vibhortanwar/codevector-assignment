@@ -6,6 +6,7 @@ import productsRouter from './routes/products.js';
 
 const app = express();
 app.use(cors());
+app.use(express.json());
 app.use('/api', productsRouter);
 
 const __filename = fileURLToPath(import.meta.url);

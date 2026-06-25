@@ -1,4 +1,7 @@
 import express from 'express';
+import { exec } from 'child_process';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import prisma from '../lib/prisma.js';
 
 const router = express.Router();
@@ -73,6 +76,46 @@ router.get('/categories', async (req, res) => {
   } catch (err) {
     console.error('GET /categories failed:', err);
     res.status(500).json({ error: 'Failed to load categories' });
+  }
+});
+
+router.post('/generate', async (req, res) => {
+  const count = parseInt(req.body.count || req.query.count, 10);
+  if (isNaN(count) || count <= 0) {
+    return res.status(400).json({ error: 'Please provide a valid count greater than 0' });
+  }
+
+  // Cap the count to prevent system overload
+  if (count > 500000) {
+    return res.status(400).json({ error: 'Count cannot exceed 500,000' });
+  }
+
+  try {
+    const __dirname = path.dirname(fileURLToPath(import.meta.url));
+    const backendDir = path.resolve(__dirname, '..');
+
+    console.log(`Executing: npx tsx script.ts ${count} in ${backendDir}`);
+    exec(`npx tsx script.ts ${count}`, { cwd: backendDir }, (error, stdout, stderr) => {
+      if (error) {
+        console.error('Failed to run script.ts:', error);
+        console.error('Stderr:', stderr);
+        return res.status(500).json({
+          error: 'Failed to run data generation script',
+          details: stderr || error.message
+        });
+      }
+
+      console.log('Script output:', stdout);
+      res.json({
+        success: true,
+        message: `Successfully generated ${count} products`,
+        count,
+        output: stdout
+      });
+    });
+  } catch (err) {
+    console.error('Failed to execute generation process:', err);
+    res.status(500).json({ error: 'Failed to trigger product generation process' });
   }
 });
 
